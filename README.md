@@ -50,6 +50,13 @@ by itself show only their title and times; add a comment to explain one.
    `expectedDown`, comma separated. Keep these lines inside the comment block.
 3. Add the `maintenance` label.
 
+Keep notes out of that block. A line in it with a colon and nothing after it,
+such as an empty `expectedDown:` or `Note:`, cannot be read by Upptime and would
+stop every check. Before each run, a malformed issue (that, or a missing or
+backwards `start`/`end`) has its `maintenance` label removed and gets a comment
+saying why, and the run shows an error. The window is then **not active** and not
+on the page. Fix the issue and add the label again.
+
 While the window is open, a listed check that fails shows as planned work and no
 incident is opened. The issue closes itself after `end`. Nothing repeats: each
 window needs its own issue.
