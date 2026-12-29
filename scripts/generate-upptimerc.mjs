@@ -37,7 +37,7 @@ export function generate(checksText, githubText) {
   return render(buildConfig(parseChecks(checksText), JSON.parse(githubText)));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
   const output = generate(read("checks.json"), read("github.json"));
   const target = new URL("../.upptimerc.yml", import.meta.url);
