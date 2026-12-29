@@ -2,10 +2,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { parseChecks } from "./checks.mjs";
+import { createApi } from "./github.mjs";
 
 const STALE_AFTER_MINUTES = 30;
 const CLOSED_POST_DAYS = 14;
-const BOT = "github-actions[bot]";
+export const BOT = "github-actions[bot]";
 
 export function parseHistory(text) {
   const fields = {};
@@ -74,6 +75,35 @@ export function toPost(issue, comments, posters, now) {
   };
 }
 
+// Asking by label and author keeps other people's issues from pushing notices
+// out of the answer.
+export async function listIssues(list, labelsByAuthor, since) {
+  const found = new Map();
+  for (const [creator, labels] of Object.entries(labelsByAuthor)) {
+    for (const label of labels) {
+      for (const query of [{ state: "open" }, { state: "closed", since }]) {
+        for (const issue of await list("/issues", { ...query, creator, labels: label })) {
+          found.set(issue.number, issue);
+        }
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+export async function readPosts(list, posters, now) {
+  const since = new Date(now - CLOSED_POST_DAYS * 86400000).toISOString();
+  const wanted = Object.fromEntries(posters.map((p) => [p, ["incident", "maintenance", "status"]]));
+  wanted[BOT] = ["status"];
+  const posts = [];
+  for (const issue of await listIssues(list, wanted, since)) {
+    if (!toPost(issue, [], posters, now)) continue;
+    const comments = issue.comments ? await list(`/issues/${issue.number}/comments`) : [];
+    posts.push(toPost(issue, comments, posters, now));
+  }
+  return posts.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export function buildStatus({ checks, histories, summary, posts, checkedAt, now }) {
   const inMaintenance = new Set(
     posts
@@ -103,7 +133,7 @@ export function buildStatus({ checks, histories, summary, posts, checkedAt, now 
   };
 }
 
-const readOptional = (file) => {
+export const readOptional = (file) => {
   try {
     return readFileSync(file, "utf8");
   } catch (error) {
@@ -111,14 +141,6 @@ const readOptional = (file) => {
     throw error;
   }
 };
-
-async function github(path, token) {
-  const response = await fetch(`https://api.github.com${path}`, {
-    headers: { accept: "application/vnd.github+json", authorization: `Bearer ${token}` },
-  });
-  if (!response.ok) throw new Error(`GitHub API ${response.status} for ${path}`);
-  return response.json();
-}
 
 async function main() {
   const root = new URL("../", import.meta.url);
@@ -135,19 +157,7 @@ async function main() {
   }
   const summary = JSON.parse(readOptional(new URL("history/summary.json", root)) ?? "[]");
   const now = Date.now();
-  const since = new Date(now - CLOSED_POST_DAYS * 86400000).toISOString();
-  const base = `/repos/${repository}/issues`;
-  const issues = [
-    ...(await github(`${base}?state=open&per_page=100`, token)),
-    ...(await github(`${base}?state=closed&since=${since}&per_page=100`, token)),
-  ];
-  const posts = [];
-  for (const issue of issues) {
-    if (!toPost(issue, [], posters, now)) continue;
-    const comments = issue.comments ? await github(`${base}/${issue.number}/comments?per_page=100`, token) : [];
-    posts.push(toPost(issue, comments, posters, now));
-  }
-  posts.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const posts = await readPosts(createApi(token, repository).list, posters, now);
   mkdirSync(new URL("public/", root), { recursive: true });
   const status = buildStatus({ checks, histories, summary, posts, checkedAt, now });
   writeFileSync(new URL("public/status.json", root), `${JSON.stringify(status, null, 2)}\n`);
