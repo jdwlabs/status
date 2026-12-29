@@ -1,0 +1,89 @@
+# Generated from checks.json and github.json. Do not edit: run npm run generate.
+{
+  "owner": "jdwlabs",
+  "repo": "status",
+  "sites": [
+    {
+      "name": "Minecraft world map",
+      "slug": "minecraft-world-map",
+      "url": "https://fwb.prd.jdwlabs.com/",
+      "expectedStatusCodes": [
+        200
+      ],
+      "__dangerous__body_down_if_text_missing": "<title>World map</title>",
+      "maxRedirects": 0
+    },
+    {
+      "name": "Apps home",
+      "slug": "apps-home",
+      "url": "https://container.prd.jdwlabs.com/",
+      "expectedStatusCodes": [
+        200
+      ],
+      "__dangerous__body_down_if_text_missing": "<title>Container</title>",
+      "maxRedirects": 0
+    },
+    {
+      "name": "Sign-in page",
+      "slug": "sign-in-page",
+      "url": "https://authui.prd.jdwlabs.com/",
+      "expectedStatusCodes": [
+        200
+      ],
+      "__dangerous__body_down_if_text_missing": "<title>Auth UI</title>",
+      "maxRedirects": 0
+    },
+    {
+      "name": "Users page",
+      "slug": "users-page",
+      "url": "https://usersui.prd.jdwlabs.com/",
+      "expectedStatusCodes": [
+        200
+      ],
+      "__dangerous__body_down_if_text_missing": "<title>Users UI</title>",
+      "maxRedirects": 0
+    },
+    {
+      "name": "Roles page",
+      "slug": "roles-page",
+      "url": "https://rolesui.prd.jdwlabs.com/",
+      "expectedStatusCodes": [
+        200
+      ],
+      "__dangerous__body_down_if_text_missing": "<title>Roles UI</title>",
+      "maxRedirects": 0
+    },
+    {
+      "name": "Account API",
+      "slug": "account-api",
+      "url": "https://usersrole.prd.jdwlabs.com/actuator/health",
+      "expectedStatusCodes": [
+        200
+      ],
+      "__dangerous__body_down_if_text_missing": "\"status\":\"UP\"",
+      "maxRedirects": 0
+    },
+    {
+      "name": "App directory API",
+      "slug": "app-directory-api",
+      "url": "https://servicediscovery.prd.jdwlabs.com/health",
+      "expectedStatusCodes": [
+        200
+      ],
+      "__dangerous__body_down_if_text_missing": "Service is healthy",
+      "maxRedirects": 0
+    }
+  ],
+  "assignees": [
+    "jdwillmsen"
+  ],
+  "status-website": {
+    "cname": "status.jdwlabs.com"
+  },
+  "skipDeleteIssues": true,
+  "skipDescriptionUpdate": true,
+  "skipTopicsUpdate": true,
+  "skipHomepageUpdate": true,
+  "skipGeneratingWebsite": true,
+  "secrets": []
+}
