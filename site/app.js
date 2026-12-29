@@ -44,6 +44,13 @@ function summarizeChecks(checks) {
 export const isStale = (data, now) =>
   !(now - Date.parse(data.checkedAt) <= data.staleAfterMinutes * 60000);
 
+export const currentChecks = (checks, now) =>
+  checks.map((c) =>
+    c.status === "maintenance" && now >= Date.parse(c.maintenance?.until)
+      ? { ...c, status: c.maintenance.then }
+      : c,
+  );
+
 function postItem(post) {
   const item = element("li", undefined, "post");
   item.append(element("h3", post.title));
@@ -77,8 +84,10 @@ function checkItem(check, stale) {
 }
 
 function show(data) {
-  const stale = isStale(data, Date.now());
-  const [state, message] = summarize(data.checks, stale, data.posts);
+  const now = Date.now();
+  const stale = isStale(data, now);
+  const checks = currentChecks(data.checks, now);
+  const [state, message] = summarize(checks, stale, data.posts);
   const banner = document.getElementById("overall");
   banner.textContent = message;
   banner.className = `banner ${state}`;
@@ -90,7 +99,7 @@ function show(data) {
     ...(open.length ? [section("Current notices", open.map(postItem))] : []),
   );
   const groups = new Map();
-  for (const check of data.checks) groups.set(check.group, [...(groups.get(check.group) ?? []), check]);
+  for (const check of checks) groups.set(check.group, [...(groups.get(check.group) ?? []), check]);
   document.getElementById("checks").replaceChildren(
     ...[...groups].map(([group, checks]) => section(group, checks.map((c) => checkItem(c, stale)))),
     ...(past.length ? [section("Past 14 days", past.map(postItem))] : []),

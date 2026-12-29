@@ -61,6 +61,11 @@ While the window is open, a listed check that fails shows as planned work and no
 incident is opened. The issue closes itself after `end`. Nothing repeats: each
 window needs its own issue.
 
+Upptime opens an incident only when a status changes, so **it opens none for a
+service that is still down when its window ends**. The page shows it as down from
+`end`. A step after each check opens and assigns the missing incident, which
+Upptime closes on recovery. It runs only when the checks run, so it can be late.
+
 Check ids: `minecraft-world-map`, `apps-home`, `sign-in-page`, `users-page`,
 `roles-page`, `account-api`, `app-directory-api`.
 

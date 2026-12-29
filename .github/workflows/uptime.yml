@@ -50,6 +50,11 @@ jobs:
           GH_PAT: ${{ github.token }}
       - id: checked
         run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      - name: Open incidents missed during maintenance
+        continue-on-error: true
+        run: node scripts/open-missed-incidents.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   build:
     name: Build page

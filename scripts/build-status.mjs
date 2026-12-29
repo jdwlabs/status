@@ -105,12 +105,9 @@ export async function readPosts(list, posters, now) {
 }
 
 export function buildStatus({ checks, histories, summary, posts, checkedAt, now }) {
-  const inMaintenance = new Set(
-    posts
-      .filter((p) => p.kind === "maintenance" && p.state === "open" && p.startsAt)
-      .filter((p) => Date.parse(p.startsAt) <= now && now < Date.parse(p.endsAt))
-      .flatMap((p) => p.affected),
-  );
+  const active = posts
+    .filter((p) => p.kind === "maintenance" && p.state === "open" && p.startsAt)
+    .filter((p) => Date.parse(p.startsAt) <= now && now < Date.parse(p.endsAt));
   return {
     version: 1,
     checkedAt,
@@ -118,7 +115,13 @@ export function buildStatus({ checks, histories, summary, posts, checkedAt, now 
     checks: checks.map(({ slug, name, group, url }) => {
       const recorded = histories[slug]?.url === url ? histories[slug].status : undefined;
       let status = ["up", "degraded", "down"].includes(recorded) ? recorded : "unknown";
-      if (status !== "up" && inMaintenance.has(slug)) status = "maintenance";
+      const ends = active.filter((p) => p.affected.includes(slug)).map((p) => Date.parse(p.endsAt));
+      let maintenance;
+      if (status !== "up" && ends.length) {
+        // The page may be read after the window ends and before the next publish.
+        maintenance = { until: new Date(Math.max(...ends)).toISOString(), then: status };
+        status = "maintenance";
+      }
       const stats = summary.find((entry) => entry.slug === slug);
       return {
         id: slug,
@@ -126,6 +129,7 @@ export function buildStatus({ checks, histories, summary, posts, checkedAt, now 
         group,
         url,
         status,
+        ...(maintenance && { maintenance }),
         ...(stats && { uptime: { day: stats.uptimeDay, week: stats.uptimeWeek } }),
       };
     }),

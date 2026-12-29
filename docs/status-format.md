@@ -11,6 +11,7 @@ can serve that page as long as it writes this format.
 | `checks[]` | list | One entry per check, in list order. |
 | `checks[].id`, `name`, `group`, `url` | text | From `checks.json`; `id` is derived from the name. |
 | `checks[].status` | `up`, `degraded`, `down`, `maintenance`, `unknown` | No result is `unknown`, never `up`. |
+| `checks[].maintenance` | optional `{ "until", "then" }` | With status `maintenance`: from `until`, the page shows `then`. |
 | `checks[].uptime` | optional `{ "day", "week" }` | Percent text such as `"99.90%"`. |
 | `posts[]` | list, newest first | Incidents and maintenance. Empty when none. |
 | `posts[].kind` | `incident`, `maintenance` | |

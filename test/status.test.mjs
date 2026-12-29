@@ -66,3 +66,11 @@ test("an active maintenance window marks a failing check", () => {
   assert.equal(status.checks[0].status, "maintenance");
   assert.equal(post.updates[0].text, "Planned work.");
 });
+
+test("a window records what to show once it ends", () => {
+  const post = { kind: "maintenance", state: "open", startsAt: "2027-01-10T11:00:00Z", endsAt: "2027-01-10T13:00:00Z", affected: ["a"] };
+  const histories = { a: { url: check.url, status: "down" } };
+  assert.deepEqual(build({ posts: [post], histories }).checks[0].maintenance, { until: "2027-01-10T13:00:00.000Z", then: "down" });
+  const after = build({ posts: [post], histories, now: Date.parse("2027-01-10T13:00:00Z") });
+  assert.equal(after.checks[0].status, "down");
+});

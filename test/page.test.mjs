@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isStale, summarize } from "../site/app.js";
+import { currentChecks, isStale, summarize } from "../site/app.js";
 
 const data = { checkedAt: "2027-01-10T12:00:00Z", staleAfterMinutes: 30 };
 
@@ -25,4 +25,10 @@ test("an open incident is never hidden behind 'all working'", () => {
   assert.match(summarize(up, true, posts)[1], /out of date.*Sign-in is failing/);
   assert.equal(summarize(up, false, [{ ...posts[0], state: "closed" }])[0], "up");
   assert.equal(summarize(up, false, [{ ...posts[0], kind: "maintenance" }])[0], "up");
+});
+
+test("planned work stops covering a failure when the window ends", () => {
+  const check = { status: "maintenance", maintenance: { until: "2027-01-10T13:00:00Z", then: "down" } };
+  assert.equal(currentChecks([check], Date.parse("2027-01-10T12:59:00Z"))[0].status, "maintenance");
+  assert.equal(currentChecks([check], Date.parse("2027-01-10T13:00:00Z"))[0].status, "down");
 });
