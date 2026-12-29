@@ -17,8 +17,22 @@ const element = (tag, text, className) => {
 const time = (value) =>
   `${new Date(value).toISOString().slice(0, 16).replace("T", " ")} UTC`;
 
-export function summarize(checks, stale) {
-  if (stale) return ["unknown", "Status is out of date. We can't say what is working right now."];
+export function summarize(checks, stale, posts = []) {
+  const incidents = posts.filter((p) => p.kind === "incident" && p.state === "open");
+  const notice = incidents.length
+    ? `Open incident: ${incidents[0].title}${incidents.length > 1 ? ` (and ${incidents.length - 1} more)` : ""}.`
+    : "";
+  if (stale) {
+    const message = "Status is out of date. We can't say what is working right now.";
+    return ["unknown", notice ? `${message} ${notice}` : message];
+  }
+  const [state, message] = summarizeChecks(checks);
+  if (!notice) return [state, message];
+  if (state === "down") return [state, `${message} ${notice}`];
+  return ["degraded", notice];
+}
+
+function summarizeChecks(checks) {
   const states = checks.map((c) => c.status);
   if (states.includes("down")) return ["down", "Some services are down."];
   if (states.includes("degraded")) return ["degraded", "Some services are slow."];
@@ -64,7 +78,7 @@ function checkItem(check, stale) {
 
 function show(data) {
   const stale = isStale(data, Date.now());
-  const [state, message] = summarize(data.checks, stale);
+  const [state, message] = summarize(data.checks, stale, data.posts);
   const banner = document.getElementById("overall");
   banner.textContent = message;
   banner.className = `banner ${state}`;

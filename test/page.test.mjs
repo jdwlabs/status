@@ -16,3 +16,13 @@ test("the worst state wins", () => {
   assert.equal(summarize([{ status: "up" }, { status: "unknown" }], false)[0], "unknown");
   assert.equal(summarize([{ status: "up" }], false)[0], "up");
 });
+
+test("an open incident is never hidden behind 'all working'", () => {
+  const posts = [{ kind: "incident", state: "open", title: "Sign-in is failing" }];
+  const up = [{ status: "up" }];
+  assert.deepEqual(summarize(up, false, posts), ["degraded", "Open incident: Sign-in is failing."]);
+  assert.match(summarize([{ status: "down" }], false, posts)[1], /down\. Open incident/);
+  assert.match(summarize(up, true, posts)[1], /out of date.*Sign-in is failing/);
+  assert.equal(summarize(up, false, [{ ...posts[0], state: "closed" }])[0], "up");
+  assert.equal(summarize(up, false, [{ ...posts[0], kind: "maintenance" }])[0], "up");
+});
