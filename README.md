@@ -33,6 +33,15 @@ change the check shows as unknown until the next run records the new address.
 - GitHub turns schedules off in a public repository after 60 days without
   activity. The daily commit is expected to prevent that.
 
+## Labels
+
+A new repository has neither label. Create them once, before the first notice:
+
+```bash
+gh label create incident --repo jdwlabs/status --color B3261E --description "Shown on the status page"
+gh label create maintenance --repo jdwlabs/status --color 1C5D99 --description "Planned work window"
+```
+
 ## Post an incident
 
 Only the owner posts. Keep internal names, addresses and error text out.
