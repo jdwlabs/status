@@ -1,0 +1,12 @@
+{
+  "name": "status",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "generate": "node scripts/generate-upptimerc.mjs",
+    "check": "node scripts/generate-upptimerc.mjs --check",
+    "test": "node --test",
+    "verify-live": "node scripts/verify-live.mjs"
+  }
+}

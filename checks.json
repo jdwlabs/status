@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "name": "Minecraft world map",
+      "group": "Minecraft",
+      "url": "https://fwb.prd.jdwlabs.com/",
+      "expectedStatus": 200,
+      "expectedBody": "<title>World map</title>"
+    },
+    {
+      "name": "Apps home",
+      "group": "Apps",
+      "url": "https://container.prd.jdwlabs.com/",
+      "expectedStatus": 200,
+      "expectedBody": "<title>Container</title>"
+    },
+    {
+      "name": "Sign-in page",
+      "group": "Apps",
+      "url": "https://authui.prd.jdwlabs.com/",
+      "expectedStatus": 200,
+      "expectedBody": "<title>Auth UI</title>"
+    },
+    {
+      "name": "Users page",
+      "group": "Apps",
+      "url": "https://usersui.prd.jdwlabs.com/",
+      "expectedStatus": 200,
+      "expectedBody": "<title>Users UI</title>"
+    },
+    {
+      "name": "Roles page",
+      "group": "Apps",
+      "url": "https://rolesui.prd.jdwlabs.com/",
+      "expectedStatus": 200,
+      "expectedBody": "<title>Roles UI</title>"
+    },
+    {
+      "name": "Account API",
+      "group": "API",
+      "url": "https://usersrole.prd.jdwlabs.com/actuator/health",
+      "expectedStatus": 200,
+      "expectedBody": "\"status\":\"UP\""
+    },
+    {
+      "name": "App directory API",
+      "group": "API",
+      "url": "https://servicediscovery.prd.jdwlabs.com/health",
+      "expectedStatus": 200,
+      "expectedBody": "Service is healthy"
+    }
+  ]
+}
