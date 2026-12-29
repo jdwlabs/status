@@ -40,8 +40,8 @@ change the check shows as unknown until the next run records the new address.
 A new repository has neither label. Create them once, before the first notice:
 
 ```bash
-gh label create incident --repo jdwlabs/status --color B3261E --description "Shown on the status page"
-gh label create maintenance --repo jdwlabs/status --color 1C5D99 --description "Planned work window"
+gh label create incident --force --repo jdwlabs/status --color B3261E --description "Shown on the status page"
+gh label create maintenance --force --repo jdwlabs/status --color 1C5D99 --description "Planned work window"
 ```
 
 ## Post an incident

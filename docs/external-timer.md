@@ -22,8 +22,9 @@ A fine-grained personal access token:
 | Expiration | a date, noted in your calendar |
 
 GitHub has no narrower permission for starting a workflow. Whoever holds this
-token can also cancel, re-run and disable this repository's workflows and delete
-its run logs. It cannot change code or issues.
+token can also cancel, re-run, disable and enable this repository's workflows,
+approve waiting runs from forks, and delete run logs, caches and artifacts. It
+cannot change code or issues directly.
 
 ## Set up (owner, free plan)
 
