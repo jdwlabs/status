@@ -18,7 +18,8 @@ does the checks, GitHub issues hold incidents, and GitHub Pages serves the page.
 
 To add or change a check, edit `checks.json`, run `npm run generate`,
 `npm test` and `npm run verify-live`, then open a pull request. A check's id
-comes from its name, so renaming it starts a new history.
+comes from its name, so renaming it starts a new history. After an address
+change the check shows as unknown until the next run records the new address.
 
 ## Limits
 
