@@ -29,6 +29,8 @@ jobs:
     concurrency:
       group: upptime-commits
       cancel-in-progress: false
+      # One at a time, but a waiting run is not replaced by the next one.
+      queue: max
     permissions:
       contents: write
       issues: write
