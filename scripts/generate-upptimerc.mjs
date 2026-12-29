@@ -16,6 +16,11 @@ export function buildConfig(checks, github) {
       maxRedirects: 0,
     })),
     assignees: github.assignees,
+    // Upptime otherwise commits as its own bot account.
+    commitMessages: {
+      commitAuthorName: "github-actions[bot]",
+      commitAuthorEmail: "41898282+github-actions[bot]@users.noreply.github.com",
+    },
     "status-website": { cname: github.cname },
     // The workflow token cannot delete issues or edit repository settings.
     skipDeleteIssues: true,

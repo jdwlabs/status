@@ -77,6 +77,10 @@
   "assignees": [
     "jdwillmsen"
   ],
+  "commitMessages": {
+    "commitAuthorName": "github-actions[bot]",
+    "commitAuthorEmail": "41898282+github-actions[bot]@users.noreply.github.com"
+  },
   "status-website": {
     "cname": "status.jdwlabs.com"
   },

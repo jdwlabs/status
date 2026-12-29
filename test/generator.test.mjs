@@ -30,6 +30,8 @@ test("a valid list becomes Upptime config", () => {
   ]);
   assert.equal(config["status-website"].cname, "status.example.com");
   assert.deepEqual(config.secrets, []);
+  assert.equal(config.commitMessages.commitAuthorName, "github-actions[bot]");
+  assert.match(config.commitMessages.commitAuthorEmail, /github-actions\[bot\]@users\.noreply\.github\.com$/);
 });
 
 test("a duplicate name is refused", () => {
