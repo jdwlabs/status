@@ -1,0 +1,8 @@
+name = "status-timer"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+# Cron only: the Worker needs no public address.
+workers_dev = false
+
+[triggers]
+crons = ["*/5 * * * *"]

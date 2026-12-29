@@ -23,9 +23,11 @@ change the check shows as unknown until the next run records the new address.
 
 ## Limits
 
-- Checks run every 5 minutes **at best**. GitHub can delay scheduled runs, or
-  drop them when busy. An outage may show only after 5 to 15 minutes or more,
-  and short ones are missed.
+- **GitHub alone cannot promise quick detection.** Checks are scheduled every 5
+  minutes, but on public Upptime repositories most established ones run about
+  every 6.5 hours. An outside timer can start them:
+  [docs/external-timer.md](docs/external-timer.md). Measure the real interval for
+  48 hours before pointing a domain here.
 - If results are more than 30 minutes old, the page shows everything as unknown.
 - A GitHub outage stops both the checks and the page.
 - Only what a public web address can show is checked. It does not show that
@@ -81,8 +83,9 @@ Check ids: `minecraft-world-map`, `apps-home`, `sign-in-page`, `users-page`,
 
 ## Tokens
 
-The workflows use only the `GITHUB_TOKEN` that GitHub creates for each run. No
-personal access token and no repository secret is needed. Upptime's usual
+The workflows use only the `GITHUB_TOKEN` that GitHub creates for each run, and
+need no repository secret. Only the optional outside timer needs a personal
+access token, kept at Cloudflare and never here. Upptime's usual
 `GH_PAT` exists to rewrite workflow files, which this repository does by hand.
 
 ## Differences from a stock Upptime repository
