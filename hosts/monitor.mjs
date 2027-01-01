@@ -13,6 +13,7 @@ const CHECK_TIMEOUT_MS = 10000;
 const POSTS_TIMEOUT_MS = 10000;
 // Reading posts takes several requests, and GitHub allows 60 an hour without a
 // token.
+const RUN_EVERY_MS = 5 * 60000;
 const POSTS_EVERY_MS = 15 * 60000;
 const HOUR_MS = 3600000;
 const KEPT_HOURS = 7 * 24;
@@ -94,7 +95,8 @@ export function toStatus(state, now, checks = CHECKS) {
 // `store` is whatever the host keeps between runs: read() and write(state).
 export async function run({ store, token, fetchImpl = fetch, now = Date.now(), checks = CHECKS }) {
   const previous = await store.read();
-  const due = !(now - previous?.postsTriedAt < POSTS_EVERY_MS);
+  // Half a run of slack: a run that starts a moment early must not wait a whole round.
+  const due = !(now - previous?.postsTriedAt < POSTS_EVERY_MS - RUN_EVERY_MS / 2);
   const limit = AbortSignal.timeout(POSTS_TIMEOUT_MS);
   const api = createApi(token, `${github.owner}/${github.repo}`, (url, init) =>
     fetchImpl(url, { ...init, signal: limit }),
@@ -118,7 +120,13 @@ export async function run({ store, token, fetchImpl = fetch, now = Date.now(), c
 }
 
 export async function statusResponse(store, headers = {}, now = Date.now()) {
-  const state = await store.read();
+  let state;
+  try {
+    state = await store.read();
+  } catch (error) {
+    // Answered here, because a host's own crash page may show the error to visitors.
+    console.error(`state not read: ${error.message}`);
+  }
   // The page reads any error as "could not load", never as "up".
   if (!state) return new Response("no results yet", { status: 503 });
   return Response.json(toStatus(state, now), {

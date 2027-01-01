@@ -94,11 +94,24 @@ test("GitHub is asked at most every 15 minutes, with a token only if given", asy
   assert.ok(first.length > 0);
   assert.equal(first[0].init.headers.authorization, undefined);
   assert.equal((await asked(minutes(10))).length, 0);
-  assert.equal((await asked(minutes(15), "t0ken"))[0].init.headers.authorization, "Bearer t0ken");
+  assert.equal((await asked(minutes(15) - 400, "t0ken"))[0].init.headers.authorization, "Bearer t0ken");
 });
 
 test("before the first run the page data is an error, never 'up'", async () => {
   assert.equal((await statusResponse(memory())).status, 503);
+});
+
+test("a store that cannot be read gives a plain error without the reason", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const broken = { read: async () => { throw new Error("secret detail"); } };
+  const response = await statusResponse(broken);
+  assert.equal(response.status, 503);
+  assert.equal(await response.text(), "no results yet");
+});
+
+test("Netlify's cache ignores made-up query strings", async () => {
+  const source = readFileSync("hosts/netlify/functions/status.mjs", "utf8");
+  assert.match(source, /"netlify-vary": "query=_"/);
 });
 
 test("the Worker stores a scheduled run and serves only status.json", async (t) => {

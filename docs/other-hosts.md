@@ -114,7 +114,7 @@ shows `posts not refreshed`, give it a token:
 
 ## Test on your own machine
 
-Needs Node 22 or newer. No account is needed.
+Needs Node 22.19 or newer. No account is needed.
 
 ```bash
 npm ci
