@@ -3,6 +3,9 @@
 Public status of jdwlabs services, run on GitHub: [Upptime](https://upptime.js.org)
 does the checks, GitHub issues hold incidents, and GitHub Pages serves the page.
 
+The same list and page can also run on Cloudflare Workers or Netlify, to compare
+the hosts: [docs/other-hosts.md](docs/other-hosts.md).
+
 ## How checks work
 
 - `checks.json` is the only list of what is checked: name, group, public address,
