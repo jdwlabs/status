@@ -44,7 +44,7 @@ relying on them.
 |---|---|---|
 | Worker requests | 100,000 a day | 288 scheduled runs, plus 1 a minute for each open page |
 | CPU time per scheduled run | 10 ms | **not measured**; waiting for answers does not count |
-| Outgoing requests per run | 50 | about 20, and up to 14 more for notices |
+| Outgoing requests per run | 50 | 7 to 14 for checks; every 15 minutes 8 more, plus 1 for each notice with comments |
 | Cron Triggers | 5 per account | 1 |
 | KV writes | 1,000 a day | 288 |
 | KV reads | 100,000 a day | 1 for each run and each `status.json` request |
