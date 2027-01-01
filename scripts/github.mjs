@@ -4,7 +4,13 @@ export function createApi(token, repository, fetchImpl = fetch) {
   async function request(path, { method = "GET", body } = {}) {
     const response = await fetchImpl(`https://api.github.com/repos/${repository}${path}`, {
       method,
-      headers: { accept: "application/vnd.github+json", authorization: `Bearer ${token}` },
+      headers: {
+        accept: "application/vnd.github+json",
+        // GitHub refuses requests without one, and Workers send none.
+        "user-agent": "status-page",
+        // Without a token only public data is readable, at a much lower rate.
+        ...(token && { authorization: `Bearer ${token}` }),
+      },
       ...(body && { body: JSON.stringify(body) }),
     });
     if (!response.ok) throw new Error(`GitHub API ${response.status} for ${method} ${path}`);

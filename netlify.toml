@@ -1,0 +1,9 @@
+[build]
+publish = "site"
+# Deploys are made by hand: each one costs credits, and a connected repository
+# would start one for every history commit.
+ignore = "exit 0"
+
+[functions]
+directory = "hosts/netlify/functions"
+node_bundler = "esbuild"
